@@ -72,20 +72,7 @@ done
 
 ### Authentication and Security
 
-```bash
-# Use PAT from environment variable (most secure)
-export AZURE_DEVOPS_EXT_PAT=$MY_PAT
-az devops login --organization $ORG_URL
-
-# Pipe PAT securely (avoids shell history)
-echo $MY_PAT | az devops login --organization $ORG_URL
-
-# Set defaults to avoid repetition
-az devops configure --defaults organization=$ORG_URL project=$PROJECT
-
-# Clear credentials after use
-az devops logout --organization $ORG_URL
-```
+Use the existing session described in SKILL.md. Do not pipe secrets through the shell or change the user's login.
 
 ### Idempotent Operations
 
@@ -155,8 +142,8 @@ VG_ID=$(az pipelines variable-group list --query "[?name=='$VG_NAME'].id" -o tsv
 if [[ -z "$VG_ID" ]]; then
   VG_ID=$(az pipelines variable-group create \
     --name "$VG_NAME" \
-    --variables API_URL=$API_URL API_KEY=$API_KEY \
-    --authorize true \
+    --variables "API_URL=$API_URL" \
+    --authorize false \
     --query "id" -o tsv)
   echo "Created variable group with ID: $VG_ID"
 else
@@ -166,36 +153,7 @@ fi
 
 ### Service Connection Automation
 
-```bash
-# Create service connection using configuration file
-cat > service-connection.json <<'EOF'
-{
-  "data": {
-    "subscriptionId": "$SUBSCRIPTION_ID",
-    "subscriptionName": "My Subscription",
-    "creationMode": "Manual",
-    "serviceEndpointId": "$SERVICE_ENDPOINT_ID"
-  },
-  "url": "https://management.azure.com/",
-  "authorization": {
-    "parameters": {
-      "tenantid": "$TENANT_ID",
-      "serviceprincipalid": "$SP_ID",
-      "authenticationType": "spnKey",
-      "serviceprincipalkey": "$SP_KEY"
-    },
-    "scheme": "ServicePrincipal"
-  },
-  "type": "azurerm",
-  "isShared": false,
-  "isReady": true
-}
-EOF
-
-az devops service-endpoint create \
-  --service-endpoint-configuration service-connection.json \
-  --project "$PROJECT"
-```
+Use a preconfigured workload identity federation connection scoped to the intended pipeline. Verify its project and ID before use. Keep credentials out of configuration files.
 
 ### Pull Request Automation
 
@@ -279,19 +237,7 @@ fi
 
 ### Handle Permission Errors
 
-```bash
-# Try operation, handle permission errors
-if az devops security permission update \
-  --id "$USER_ID" \
-  --namespace "GitRepositories" \
-  --project "$PROJECT" \
-  --token "repoV2/$PROJECT/$REPO_ID" \
-  --allow-bit 2 \
-  --deny-bit 0 2>&1 | grep -q "unauthorized"; then
-  echo "Error: Insufficient permissions to update repository permissions"
-  exit 1
-fi
-```
+On access denial, stop and report the missing permission. Do not test access by changing permissions.
 
 ### Pipeline Failure Notification
 
@@ -323,15 +269,13 @@ fi
 ### Graceful Degradation
 
 ```bash
-# Try to download artifact, fallback to alternative source
+# Download only from the selected pipeline run
 if ! az pipelines runs artifact download \
   --artifact-name 'webapp' \
   --path ./output \
   --run-id $RUN_ID 2>/dev/null; then
-  echo "Warning: Failed to download from pipeline run. Falling back to backup source..."
-
-  # Alternative download method
-  curl -L "$BACKUP_URL" -o ./output/backup.zip
+  echo "Artifact unavailable for the selected run" >&2
+  exit 1
 fi
 ```
 
@@ -359,7 +303,7 @@ ensure_pipeline() {
 ### Ensure Variable Group
 
 ```bash
-# Create variable group with idempotent updates
+# Public settings only. Verify permissions separately for any existing group.
 ensure_variable_group() {
   local vg_name=$1
   shift
@@ -372,7 +316,7 @@ ensure_variable_group() {
     VG_ID=$(az pipelines variable-group create \
       --name "$vg_name" \
       --variables "${variables[@]}" \
-      --authorize true \
+      --authorize false \
       --query "id" -o tsv)
   else
     echo "Variable group exists: $vg_name (ID: $VG_ID)"
@@ -385,7 +329,7 @@ ensure_variable_group() {
 ### Ensure Service Connection
 
 ```bash
-# Check if service connection exists, create if not
+# Check the requested connection without provisioning a new one
 ensure_service_connection() {
   local name=$1
   local project=$2
@@ -396,8 +340,8 @@ ensure_service_connection() {
     -o tsv)
 
   if [[ -z "$SC_ID" ]]; then
-    echo "Service connection not found. Creating..."
-    # Create logic here
+    echo "Service connection not found" >&2
+    return 1
   else
     echo "Service connection exists: $name"
     echo "$SC_ID"
@@ -457,8 +401,8 @@ sync_variable_groups() {
 }
 
 # config.csv format:
-# prod-vars,API_URL=prod.com,API_KEY=secret123
-# dev-vars,API_URL=dev.com,API_KEY=secret456
+# prod-vars,API_URL=prod.com
+# dev-vars,API_URL=dev.com
 ```
 
 ## Real-World Workflows
@@ -536,10 +480,9 @@ create_automated_pr() {
 ### Pipeline Monitoring and Alerting
 
 ```bash
-# Monitor pipeline and alert on failure
+# Monitor pipeline and report failures locally
 monitor_pipeline() {
   local pipeline_name=$1
-  local slack_webhook=$2
 
   while true; do
     # Get latest run
@@ -551,10 +494,7 @@ monitor_pipeline() {
 
     # Check if failed and not already processed
     if [[ "$RESULT" == "failed" ]]; then
-      # Send Slack alert
-      curl -X POST "$slack_webhook" \
-        -H 'Content-Type: application/json' \
-        -d "{\"text\": \"Pipeline $pipeline_name failed! Run ID: $LATEST_RUN_ID\"}"
+      printf 'Pipeline %s failed (run %s)\n' "$pipeline_name" "$LATEST_RUN_ID"
     fi
 
     sleep 300 # Check every 5 minutes

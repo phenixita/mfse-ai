@@ -63,7 +63,7 @@ az pipelines update --id {pipeline-id} --name "New name" --description "Updated 
 ### Delete Pipeline
 
 ```bash
-az pipelines delete --id {pipeline-id} --yes
+az pipelines delete --id {pipeline-id}
 ```
 
 ### Run Pipeline
