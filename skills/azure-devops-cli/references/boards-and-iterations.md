@@ -107,10 +107,7 @@ az boards work-item update \
 
 ```bash
 # Soft delete (can be restored)
-az boards work-item delete --id {work-item-id} --yes
-
-# Permanent delete
-az boards work-item delete --id {work-item-id} --destroy --yes
+az boards work-item delete --id {work-item-id}
 ```
 
 ### Work Item Relations
@@ -156,7 +153,7 @@ az boards area project update \
 ### Delete Area
 
 ```bash
-az boards area project delete --path "Project\\AreaToDelete" --project {project} --yes
+az boards area project delete --path "Project\\AreaToDelete" --project {project}
 ```
 
 ### Area Team Management
@@ -212,7 +209,7 @@ az boards iteration project update \
 ### Delete Iteration
 
 ```bash
-az boards iteration project delete --path "Project\\OldSprint" --project {project} --yes
+az boards iteration project delete --path "Project\\OldSprint" --project {project}
 ```
 
 ### Team Iterations

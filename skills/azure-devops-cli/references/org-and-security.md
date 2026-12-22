@@ -43,7 +43,7 @@ az devops project show --project {project-name} --org https://dev.azure.com/{org
 ### Delete Project
 
 ```bash
-az devops project delete --id {project-id} --org https://dev.azure.com/{org} --yes
+az devops project delete --id {project-id} --org https://dev.azure.com/{org}
 ```
 
 ## Extension Management
@@ -99,7 +99,7 @@ az devops service-endpoint create --service-endpoint-configuration endpoint.json
 ### Delete Service Endpoint
 
 ```bash
-az devops service-endpoint delete --id {endpoint-id} --project {project} --yes
+az devops service-endpoint delete --id {endpoint-id} --project {project}
 ```
 
 ## Teams
@@ -138,7 +138,7 @@ az devops team update \
 ### Delete Team
 
 ```bash
-az devops team delete --team {team-name} --project {project} --yes
+az devops team delete --team {team-name} --project {project}
 ```
 
 ### Show Team Members
@@ -183,7 +183,7 @@ az devops user update \
 ### Remove User
 
 ```bash
-az devops user remove --user {user-id-or-email} --org https://dev.azure.com/{org} --yes
+az devops user remove --user {user-id-or-email} --org https://dev.azure.com/{org}
 ```
 
 ## Security Groups
@@ -228,7 +228,7 @@ az devops security group update \
 ### Delete Group
 
 ```bash
-az devops security group delete --group-id {group-id} --yes
+az devops security group delete --group-id {group-id}
 ```
 
 ### Group Memberships
@@ -245,7 +245,7 @@ az devops security group membership add \
 # Remove member
 az devops security group membership remove \
   --group-id {group-id} \
-  --member-id {member-id} --yes
+  --member-id {member-id}
 ```
 
 ## Security Permissions
@@ -326,7 +326,7 @@ az devops security permission reset-all \
   --id {user-or-group-id} \
   --namespace "GitRepositories" \
   --project {project} \
-  --token "repoV2/{project}/{repository-id}" --yes
+  --token "repoV2/{project}/{repository-id}"
 ```
 
 ## Wikis
@@ -369,7 +369,7 @@ az devops wiki create \
 ### Delete Wiki
 
 ```bash
-az devops wiki delete --wiki {wiki-id} --project {project} --yes
+az devops wiki delete --wiki {wiki-id} --project {project}
 ```
 
 ### Wiki Pages
@@ -402,7 +402,7 @@ az devops wiki page update \
 az devops wiki page delete \
   --wiki {wiki-name} \
   --path "/old-page" \
-  --project {project} --yes
+  --project {project}
 ```
 
 ## Administration
@@ -465,5 +465,5 @@ az devops extension disable \
 # Uninstall extension
 az devops extension uninstall \
   --ext-id {extension-id} \
-  --org https://dev.azure.com/{org} --yes
+  --org https://dev.azure.com/{org}
 ```

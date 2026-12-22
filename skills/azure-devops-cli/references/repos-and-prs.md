@@ -33,7 +33,7 @@ az repos create --name {repo-name} --project {project}
 ### Delete Repository
 
 ```bash
-az repos delete --id {repo-id} --project {project} --yes
+az repos delete --id {repo-id} --project {project}
 ```
 
 ### Update Repository
@@ -51,14 +51,9 @@ az repos update --id {repo-id} --name {new-name} --project {project}
 az repos import create \
   --git-source-url https://github.com/user/repo \
   --repository {repo-name}
-
-# Import with authentication
-az repos import create \
-  --git-source-url https://github.com/user/private-repo \
-  --repository {repo-name} \
-  --user {username} \
-  --password {password-or-pat}
 ```
+
+For private imports, use a previously authorized service connection. Never supply passwords or tokens as arguments.
 
 ## Pull Requests
 
@@ -239,7 +234,7 @@ az repos policy create --config policy.json
 az repos policy update --id {policy-id} --config updated-policy.json
 
 # Delete
-az repos policy delete --id {policy-id} --yes
+az repos policy delete --id {policy-id}
 ```
 
 ### Approver Count Policy

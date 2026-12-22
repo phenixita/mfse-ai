@@ -26,19 +26,6 @@ az pipelines variable create \
   --name {var-name} \
   --value {var-value} \
   --pipeline-id {pipeline-id}
-
-# Secret variable
-az pipelines variable create \
-  --name {var-name} \
-  --secret true \
-  --pipeline-id {pipeline-id}
-
-# Secret with prompt
-az pipelines variable create \
-  --name {var-name} \
-  --secret true \
-  --prompt true \
-  --pipeline-id {pipeline-id}
 ```
 
 ### Update Variable
@@ -48,19 +35,14 @@ az pipelines variable update \
   --name {var-name} \
   --value {new-value} \
   --pipeline-id {pipeline-id}
-
-# Update secret variable
-az pipelines variable update \
-  --name {var-name} \
-  --secret true \
-  --value "{new-secret-value}" \
-  --pipeline-id {pipeline-id}
 ```
+
+For secret creation or rotation, have the user enter the value privately in Azure Pipelines. Use the CLI value examples only for public settings.
 
 ### Delete Variable
 
 ```bash
-az pipelines variable delete --name {var-name} --pipeline-id {pipeline-id} --yes
+az pipelines variable delete --name {var-name} --pipeline-id {pipeline-id}
 ```
 
 ## Variable Groups
@@ -80,11 +62,13 @@ az pipelines variable-group show --id {group-id}
 
 ### Create Variable Group
 
+Keep the group restricted. In Library → Pipeline permissions, add only approved pipeline IDs. Verify the access list before adding any secret.
+
 ```bash
 az pipelines variable-group create \
   --name {group-name} \
   --variables key1=value1 key2=value2 \
-  --authorize true
+  --authorize false
 ```
 
 ### Update Variable Group
@@ -99,7 +83,7 @@ az pipelines variable-group update \
 ### Delete Variable Group
 
 ```bash
-az pipelines variable-group delete --id {group-id} --yes
+az pipelines variable-group delete --id {group-id}
 ```
 
 ### Variable Group Variables
@@ -114,25 +98,11 @@ az pipelines variable-group variable create \
   --name {var-name} \
   --value {var-value}
 
-# Create secret variable (will prompt for value if not provided)
-az pipelines variable-group variable create \
-  --group-id {group-id} \
-  --name {var-name} \
-  --secret true
-
-# Create secret with environment variable
-export AZURE_DEVOPS_EXT_PIPELINE_VAR_MySecret=secretvalue
-az pipelines variable-group variable create \
-  --group-id {group-id} \
-  --name MySecret \
-  --secret true
-
-# Update variable
+# Update a non-secret variable
 az pipelines variable-group variable update \
   --group-id {group-id} \
   --name {var-name} \
-  --value {new-value} \
-  --secret false
+  --value {new-value}
 
 # Delete variable
 az pipelines variable-group variable delete \
