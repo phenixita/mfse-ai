@@ -1,0 +1,14 @@
+{
+  "name": "phenixita",
+  "description": "Marketplace personale di skill e agent custom.",
+  "owner": {
+    "name": "phenixita"
+  },
+  "plugins": [
+    {
+      "name": "mfse-ai",
+      "source": "./",
+      "description": "Personalizzazioni di phenixita per i coding agent: skill e agent custom."
+    }
+  ]
+}
