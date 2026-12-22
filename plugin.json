@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mfse-ai",
+  "description": "Personalizzazioni di phenixita per i coding agent: skill e agent custom.",
+  "author": {
+    "name": "phenixita"
+  },
+  "repository": "https://github.com/phenixita/mfse-ai"
+}

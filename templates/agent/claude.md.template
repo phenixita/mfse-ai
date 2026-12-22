@@ -1,0 +1,7 @@
+---
+name: nome-agent
+description: Cosa fa l'agent e quando usarlo.
+tools: Read, Grep, Glob
+---
+
+Istruzioni dell'agent.

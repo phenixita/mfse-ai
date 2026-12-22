@@ -1,0 +1,7 @@
+---
+name: nome-agent
+description: Cosa fa l'agent e quando usarlo.
+tools: ["read", "search"]
+---
+
+Istruzioni dell'agent.
