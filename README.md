@@ -1,6 +1,6 @@
 # mfse-ai
 
-Le mie personalizzazioni per i coding agent (skill e agent custom), in un unico repository utilizzabile con `npx skills`, Claude Code, Codex e GitHub Copilot.
+Le skill funzionano con `npx skills`, Claude Code, Codex e GitHub Copilot. Gli agent custom sono disponibili solo per GitHub Copilot.
 
 ## Cosa contiene
 
@@ -32,7 +32,7 @@ claude plugin marketplace add phenixita/mfse-ai
 claude plugin install mfse-ai@phenixita
 ```
 
-Installa skill e agent. La skill si richiama con `/mfse-ai:commit-message`.
+Installa solo le skill. La skill si richiama con `/mfse-ai:commit-message`.
 
 ### GitHub Copilot CLI
 
@@ -50,19 +50,10 @@ codex plugin marketplace add phenixita/mfse-ai
 codex plugin add mfse-ai@phenixita
 ```
 
-**Il plugin installa solo le skill.** Gli agent vanno copiati a mano da un clone del repository, e ricopiati dopo ogni modifica:
-
-```powershell
-git clone https://github.com/phenixita/mfse-ai.git
-New-Item -ItemType Directory -Force "$HOME\.codex\agents" | Out-Null
-Copy-Item mfse-ai\codex\agents\*.toml "$HOME\.codex\agents\"
-```
-
-La copia sovrascrive eventuali agent personali con lo stesso nome. Per usarli solo in un progetto, copiali in `.codex\agents\` del progetto.
+Installa solo le skill.
 
 ## Limiti
 
-- `npx skills` installa soltanto le skill: per gli agent serve il plugin (Claude Code, Copilot) o la copia manuale (Codex).
 - [skills.sh](https://skills.sh) non prevede registrazione: le skill compaiono grazie alla telemetria anonima delle installazioni fatte con la CLI `skills` da un repository pubblico. Con `DISABLE_TELEMETRY=1` o `DO_NOT_TRACK=1` l'installazione non viene conteggiata.
 - Pubblicare il marketplace **non lo abilita** in Copilot cloud, Claude web o Codex cloud: ognuno richiede una configurazione separata.
 
@@ -73,23 +64,19 @@ plugin.json                        manifest Agent Plugins (Copilot, Codex)
 .claude-plugin/plugin.json         manifest Claude Code
 .claude-plugin/marketplace.json    catalogo condiviso da Claude Code, Copilot e Codex
 skills/<nome>/SKILL.md             skill (unica copia)
-agents/<nome>.md                   agent per Claude Code
-com.github.copilot/agents/         agent per GitHub Copilot
-codex/agents/                      agent per Codex
+com.github.copilot/agents/         agent GitHub Copilot (unica copia)
 templates/                         modelli per nuove skill e nuovi agent
-scripts/validate.mjs               controlli di coerenza
 ```
 
 ## Aggiungere contenuti
 
 **Skill:** copia `templates\skill\SKILL.md.template` in `skills\<nome>\SKILL.md`; `name` deve coincidere con la cartella.
 
-**Agent:** copia i tre modelli di `templates\agent\` in `agents\<nome>.md`, `com.github.copilot\agents\<nome>.agent.md` e `codex\agents\<nome>.toml`, con lo stesso `name` e la stessa `description`.
+**Agent GitHub Copilot:** copia `templates/agent/copilot.agent.md.template` in `com.github.copilot/agents/<nome>.agent.md`. Compila `name` (uguale a `<nome>`) e `description` su una riga ciascuno, poi scrivi le istruzioni nel corpo Markdown. Modifica direttamente questo file: non serve generare altre copie.
 
-Poi verifica:
+### Verifica delle skill
 
 ```powershell
-node scripts/validate.mjs
 npx skills add . --list
 ```
 

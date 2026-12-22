@@ -1,5 +1,0 @@
-name = "nome-agent"
-description = "Cosa fa l'agent e quando usarlo."
-developer_instructions = """
-Istruzioni dell'agent.
-"""
